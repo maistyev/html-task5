@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Роботи учнів · урок HTML</title>
+<meta name="robots" content="noindex">
+<style>
+:root{
+  --ink:#1B2330; --ink2:#141A26; --muted:#5B6B80; --line:#D7DEE8; --soft:#EEF2F7; --soft2:#F6F8FB;
+  --blue:#1E88E5; --green:#1FAA6B; --orange:#F0582F; --yellow:#FFC23D; --purple:#7C5CD6;
+  --blue-bg:#E3F0FD; --green-bg:#E1F5EC; --orange-bg:#FDE9E2; --yellow-bg:#FFF4D6; --purple-bg:#EEE9FB;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"Cascadia Mono",Consolas,"Liberation Mono","Courier New",monospace;
+  --ed-bg:#141A26; --ed-ink:#E6EDF7; --t-tag:#5AB0FF; --t-attr:#FFC23D; --t-val:#3DDC97; --t-com:#7C8AA0; --t-doc:#C29BFF;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;font:15px/1.5 var(--sans);color:var(--ink);background:var(--soft2)}
+button,input,select{font:inherit}
+.wrap{max-width:1440px;margin:0 auto;padding:0 20px}
+header.top{background:var(--ink2);color:#fff}
+header.top .wrap{display:flex;align-items:center;gap:16px;min-height:64px;flex-wrap:wrap}
+header.top h1{font-size:20px;margin:0}
+header.top h1 span{font-family:var(--mono);color:var(--yellow)}
+.conn{display:flex;gap:8px;margin-left:auto;align-items:center;flex-wrap:wrap}
+.conn input:not([type=checkbox]){background:#1F2838;border:1px solid #34405A;color:#fff;border-radius:10px;padding:8px 10px;min-width:220px}
+.conn input::placeholder{color:#7C8AA0}
+.conn label{color:#C9D3E1;font-size:14px;display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn-primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-dark{background:#1F2838;border-color:#34405A;color:#fff}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+.status{font-size:14px;color:#C9D3E1;min-height:20px}
+.status.err{color:#FFB199}
+main{padding:20px 0 40px}
+details.setup{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;margin-bottom:16px}
+details.setup summary{cursor:pointer;font-weight:800}
+details.setup ol{margin:10px 0 4px;padding-left:22px;display:grid;gap:6px}
+.c{font-family:var(--mono);background:#E4EAF2;padding:1px 6px;border-radius:6px;font-size:.92em}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.kpi b{display:block;font-size:30px;line-height:1.1}
+.kpi span{color:var(--muted);font-size:14px}
+.filters{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.filters select,.filters input[type=search]{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff}
+.filters label{display:inline-flex;gap:6px;align-items:center;font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:16px;align-items:start}
+.tbl-wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto}
+table{border-collapse:collapse;width:100%;min-width:720px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+td.fl{white-space:normal;min-width:150px}
+td.fl .flag{margin:2px 4px 2px 0}
+th{font-size:13px;color:var(--muted);font-weight:800;cursor:pointer;user-select:none;background:var(--soft2);position:sticky;top:0}
+th.sorted::after{content:" ↓"} th.sorted.asc::after{content:" ↑"}
+td.num,th.num{text-align:right}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--soft2)}
+tbody tr.sel{background:var(--blue-bg)}
+.score{font-weight:800}
+.flag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px;margin-right:4px}
+.flag.red{background:var(--orange-bg);color:#B23A17} .flag.orange{background:var(--yellow-bg);color:#8A5A00} .flag.purple{background:var(--purple-bg);color:#5B3FB8}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+.panel h2{margin:0 0 2px;font-size:20px}
+.panel .sub{color:var(--muted);font-size:14px;margin-bottom:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px}
+.chips span{background:var(--soft);border-radius:999px;padding:4px 10px;font-size:13px;font-weight:600}
+.chips span.warn{background:var(--orange-bg);color:#B23A17}
+.checks{list-style:none;padding:0;margin:0 0 12px;display:grid;gap:4px;font-size:14px}
+.checks li{display:flex;justify-content:space-between;gap:8px;background:var(--soft2);border-radius:8px;padding:5px 9px}
+.checks li.ok b{color:var(--green)} .checks li.no b{color:#B23A17}
+.tabs{display:flex;gap:4px;margin:4px 0 10px;border-bottom:1px solid var(--line)}
+.tabs button{border:0;background:none;padding:8px 12px;font-weight:700;color:var(--muted);cursor:pointer;border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--blue)}
+.code{background:var(--ed-bg);color:var(--ed-ink);border-radius:12px;padding:12px 14px;font:14px/1.6 var(--mono);white-space:pre;overflow:auto;max-height:460px;min-height:200px}
+.t-tag{color:var(--t-tag)} .t-attr{color:var(--t-attr)} .t-val{color:var(--t-val)} .t-com{color:var(--t-com);font-style:italic} .t-doc{color:var(--t-doc)}
+.pv{width:100%;height:460px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.player{display:grid;gap:8px}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ctrl input[type=range]{flex:1;min-width:160px}
+.ctrl .time{font:700 14px var(--mono);min-width:110px;text-align:right}
+.bar{position:relative;height:14px;background:var(--soft);border-radius:999px}
+.bar i{position:absolute;top:1px;width:4px;height:12px;border-radius:2px;transform:translateX(-2px)}
+.bar i.paste{background:var(--orange)} .bar i.leave{background:var(--yellow)} .bar i.big{background:var(--purple)}
+.legend{font-size:13px;color:var(--muted);display:flex;gap:12px;flex-wrap:wrap}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.events{list-style:none;padding:0;margin:4px 0 0;font-size:13px;display:grid;gap:3px;max-height:150px;overflow:auto}
+.events li{cursor:pointer;padding:3px 6px;border-radius:6px}
+.events li:hover{background:var(--soft)}
+.hint{color:var(--muted);font-size:13px}
+@media (max-width:1100px){.layout{grid-template-columns:1fr}.panel{position:static;max-height:none}.cards{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:560px){.wrap{padding:0 16px}.conn input:not([type=checkbox]){min-width:0;width:100%}.conn .btn{flex:1 1 auto;justify-content:center}.pv,.code{max-height:60vh}.cards{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1><span>&lt;html&gt;</span> Роботи учнів</h1>
+    <div class="conn">
+      <input id="api" placeholder="URL вебзастосунку (…/exec)" autocomplete="off" spellcheck="false">
+      <input id="key" type="password" placeholder="Ключ учителя" autocomplete="off">
+      <button class="btn btn-primary" id="connect" type="button">Завантажити роботи</button>
+      <button class="btn btn-dark" id="ping" type="button">Перевірити зв’язок</button>
+      <label><input type="checkbox" id="remember"> запам’ятати ключ</label>
+      <label><input type="checkbox" id="auto"> оновлювати щохвилини</label>
+    </div>
+  </div>
+  <div class="wrap"><div class="status" id="status"></div></div>
+</header>
+
+<main>
+<div class="wrap">
+  <details class="setup" id="setup">
+    <summary>Як підключити збір робіт (один раз, ~5 хвилин)</summary>
+    <ol>
+      <li>Відкрийте <b>sheets.new</b> — створиться нова Google Таблиця. Назвіть її, наприклад, «HTML — роботи 7 клас».</li>
+      <li>Меню <b>Розширення → Apps Script</b>. Видаліть усе в редакторі й вставте вміст файлу <span class="c">Code.gs</span>.</li>
+      <li>У рядку <span class="c">const TEACHER_KEY = 'ЗМІНІТЬ-МЕНЕ';</span> впишіть свій пароль. Збережіть (Ctrl+S).</li>
+      <li><b>Розгорнути → Нове розгортання</b> → ⚙ → <b>Вебзастосунок</b>. Виконувати від імені: <b>Я</b>. Хто має доступ: <b>Усі</b>. Натисніть «Розгорнути» й надайте дозволи. Якщо варіанта «Усі» немає (так буває в шкільних акаунтах Google), зробіть Таблицю з особистого акаунта Gmail.</li>
+      <li>Скопіюйте URL, що закінчується на <span class="c">/exec</span>. Вставте його в <span class="c">index.html</span> у рядок <span class="c">const API_URL_DEFAULT = '';</span> і в поле вгорі цієї сторінки.</li>
+      <li>Викладіть <span class="c">index.html</span> для учнів (наприклад, на GitHub Pages). Без ключа вчителя ця сторінка нічого не показує. «Запам’ятати ключ» вмикайте лише на своєму телефоні чи комп’ютері, не на шкільному.</li>
+    </ol>
+    <p class="hint">Усі роботи також лежать прямо в Таблиці: аркуш «Роботи» (по рядку на учня й завдання) і «Логи» (запис набору для програвача).</p>
+  </details>
+
+  <div class="cards">
+    <div class="kpi"><b id="kTotal">—</b><span>робіт здано</span></div>
+    <div class="kpi"><b id="kAvg">—</b><span>середній автобал</span></div>
+    <div class="kpi"><b id="kPaste">—</b><span>намагалися вставити</span></div>
+    <div class="kpi"><b id="kLeave">—</b><span>часто виходили зі сторінки</span></div>
+  </div>
+
+  <div class="filters">
+    <select id="fClass"><option value="">Усі класи</option></select>
+    <select id="fTask"><option value="">Усі завдання</option></select>
+    <input type="search" id="fName" placeholder="Пошук учня">
+    <label><input type="checkbox" id="fFlag"> лише з позначками</label>
+  </div>
+
+  <div class="layout">
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr>
+          <th data-s="student">Учень</th><th data-s="klass">Клас</th><th data-s="task">Завдання</th>
+          <th data-s="score" class="num">Бали</th><th data-s="activeMin" class="num">Час, хв</th><th data-s="typed" class="num">Набрано</th>
+          <th data-s="flags">Позначки</th><th data-s="submittedAt" class="sorted">Здано</th>
+        </tr></thead>
+        <tbody id="rows"><tr><td colspan="8" class="empty">Вставте URL і ключ угорі та натисніть «Завантажити роботи».</td></tr></tbody>
+      </table>
+    </div>
+    <aside class="panel" id="panel"><p class="hint" style="margin:0">Клікніть на рядок у таблиці, щоб побачити код, результат і як учень його набирав.</p></aside>
+  </div>
+</div>
+</main>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => Array.from(el.querySelectorAll(s));
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const TASK = { practice: 'Практична', homework: 'Домашнє' };
+function store(k, v) { try { if (v === undefined) return localStorage.getItem('htmlTeacher.' + k); localStorage.setItem('htmlTeacher.' + k, v); } catch (e) { return null; } }
+
+function highlight(src) {
+  let out = '', last = 0, m;
+  const re = /(<!--[\s\S]*?(?:-->|$))|(<!doctype[^<>]*>?)|(<\/?[a-z][^<>]*>?)/gi;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    if (m[1] !== undefined) out += '<span class="t-com">' + esc(m[1]) + '</span>';
+    else if (m[2] !== undefined) out += '<span class="t-doc">' + esc(m[2]) + '</span>';
+    else {
+      const t = /^(<\/?[a-zA-Z][a-zA-Z0-9-]*)([\s\S]*?)(\/?>)?$/.exec(m[3]);
+      out += t ? '<span class="t-tag">' + esc(t[1]) + '</span>' + esc(t[2]).replace(/(&quot;[^&]*?&quot;)/g, '<span class="t-val">$1</span>') + (t[3] ? '<span class="t-tag">' + esc(t[3]) + '</span>' : '') : esc(m[3]);
+    }
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+
+let works = [], sortKey = 'submittedAt', sortAsc = false, selId = null, autoTimer = null;
+const api = () => $('#api').value.trim().replace(/\/a\/macros\/[^/]+\/s\//, '/macros/s/'), key = () => $('#key').value;
+function status(msg, err) { const s = $('#status'); s.textContent = msg; s.classList.toggle('err', !!err); }
+
+async function get(params) {
+  const u = new URL(api());
+  Object.entries(params).forEach(([k, v]) => u.searchParams.set(k, v));
+  const r = await fetch(u.toString());
+  const j = await r.json();
+  if (!j.ok) throw new Error({ unauthorized: 'неправильний ключ учителя', set_key: 'у Code.gs ще не змінено TEACHER_KEY' }[j.error] || j.error);
+  return j;
+}
+
+function flags(w) {
+  const f = [];
+  if (w.pasteBlocked > 0) f.push(['red', 'вставка ×' + w.pasteBlocked]);
+  if (w.bigInserts > 0) f.push(['purple', 'великий шматок ×' + w.bigInserts]);
+  if (w.leaves >= 3 || w.awaySec >= 60) f.push(['orange', 'виходив ×' + w.leaves + ' (' + Math.round(w.awaySec / 60 * 10) / 10 + ' хв)']);
+  const len = String(w.code || '').length;
+  if (len > 60 && w.typed < len * 0.9) f.push(['red', 'набрано менше, ніж у коді']);
+  return f;
+}
+
+async function load(quiet) {
+  if (!api() || !key()) { status('Вставте URL вебзастосунку і ключ учителя.', true); return; }
+  store('api', api()); store('key', $('#remember').checked ? key() : '');
+  if (!quiet) status('Завантажую…');
+  try {
+    const j = await get({ action: 'list', key: key() });
+    works = j.works.map(w => Object.assign(w, { _flags: flags(w) }));
+    const classes = [...new Set(works.map(w => w.klass).filter(Boolean))].sort();
+    const fc = $('#fClass'), cur = fc.value;
+    fc.innerHTML = '<option value="">Усі класи</option>' + classes.map(c => '<option>' + esc(c) + '</option>').join('');
+    fc.value = classes.includes(cur) ? cur : '';
+    const tasks = [...new Set(works.map(w => w.task).filter(Boolean))].sort(), ft = $('#fTask'), curT = ft.value;
+    ft.innerHTML = '<option value="">Усі завдання</option>' + tasks.map(t => '<option value="' + esc(t) + '">' + esc(TASK[t] || t) + '</option>').join('');
+    ft.value = tasks.includes(curT) ? curT : '';
+    status('Оновлено о ' + new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' · робіт: ' + works.length);
+    $('#setup').open = false;
+    renderTable();
+    if (selId && works.find(w => w.id === selId)) openWork(selId, true);
+  } catch (e) { status('Не вдалося завантажити: ' + e.message, true); }
+}
+
+function filtered() {
+  const c = $('#fClass').value, t = $('#fTask').value, q = $('#fName').value.trim().toLowerCase(), fl = $('#fFlag').checked;
+  return works.filter(w => (!c || w.klass === c) && (!t || w.task === t) && (!q || String(w.student).toLowerCase().includes(q)) && (!fl || w._flags.length));
+}
+
+function renderTable() {
+  const list = filtered().sort((a, b) => {
+    const va = sortKey === 'flags' ? a._flags.length : a[sortKey], vb = sortKey === 'flags' ? b._flags.length : b[sortKey];
+    const r = typeof va === 'number' && typeof vb === 'number' ? va - vb : String(va).localeCompare(String(vb), 'uk');
+    return sortAsc ? r : -r;
+  });
+  $$('th').forEach(th => { th.classList.toggle('sorted', th.dataset.s === sortKey); th.classList.toggle('asc', th.dataset.s === sortKey && sortAsc); });
+  $('#rows').innerHTML = list.length ? list.map(w =>
+    '<tr data-id="' + esc(w.id) + '"' + (w.id === selId ? ' class="sel"' : '') + '><td><b>' + esc(w.student) + '</b>' + (w.attempt > 1 ? ' <span class="hint">· спроба ' + w.attempt + '</span>' : '') + '</td><td>' + esc(w.klass) + '</td><td>' + (TASK[w.task] || esc(w.task)) +
+    '</td><td class="num score">' + w.score + ' / ' + w.maxScore + '</td><td class="num">' + w.activeMin + '</td><td class="num">' + w.typed + '</td><td class="fl">' +
+    w._flags.map(f => '<span class="flag ' + f[0] + '">' + esc(f[1]) + '</span>').join('') + '</td><td>' + new Date(w.submittedAt).toLocaleString('uk-UA', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) + '</td></tr>'
+  ).join('') : '<tr><td colspan="8" class="empty">Немає робіт за цими фільтрами.</td></tr>';
+  const n = list.length;
+  $('#kTotal').textContent = n;
+  $('#kAvg').textContent = n ? (Math.round(list.reduce((s, w) => s + Number(w.score), 0) / n * 10) / 10) : '—';
+  $('#kPaste').textContent = list.filter(w => w.pasteBlocked > 0 || w.bigInserts > 0).length;
+  $('#kLeave').textContent = list.filter(w => w.leaves >= 3 || w.awaySec >= 60).length;
+}
+
+$('thead').addEventListener('click', e => { const th = e.target.closest('th'); if (!th) return; if (sortKey === th.dataset.s) sortAsc = !sortAsc; else { sortKey = th.dataset.s; sortAsc = ['student', 'klass', 'task'].includes(sortKey); } renderTable(); });
+['#fClass', '#fTask', '#fName', '#fFlag'].forEach(s => $(s).addEventListener('input', renderTable));
+$('#rows').addEventListener('click', e => { const tr = e.target.closest('tr[data-id]'); if (!tr) return; openWork(tr.dataset.id); if (matchMedia('(max-width:1100px)').matches) $('#panel').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+
+/* ---------- деталі роботи ---------- */
+let player = null;
+function openWork(id, keepTab) {
+  const w = works.find(x => x.id === id); if (!w) return;
+  const prevTab = keepTab && $('.tabs button.on') ? $('.tabs button.on').dataset.t : 'code';
+  selId = id; $$('#rows tr').forEach(tr => tr.classList.toggle('sel', tr.dataset.id === id));
+  if (player) player.stop();
+  const p = $('#panel');
+  p.innerHTML = '<h2>' + esc(w.student) + '</h2><div class="sub">' + esc(w.klass) + ' · ' + (TASK[w.task] || esc(w.task)) + ' · спроба ' + w.attempt + ' · ' + new Date(w.submittedAt).toLocaleString('uk-UA') + '</div>' +
+    '<div class="chips"><span>Автобал: <b>' + w.score + ' / ' + w.maxScore + '</b></span><span>Активний час: ' + w.activeMin + ' хв</span><span>Дій: ' + w.keystrokes + '</span><span>Набрано: ' + w.typed + '</span><span>Видалено: ' + w.deleted + '</span>' +
+    '<span class="' + (w.pasteBlocked ? 'warn' : '') + '">Спроб вставки: ' + w.pasteBlocked + '</span><span class="' + (w.bigInserts ? 'warn' : '') + '">Великих вставок: ' + w.bigInserts + '</span>' +
+    '<span class="' + (w.leaves >= 3 ? 'warn' : '') + '">Виходів: ' + w.leaves + ' (' + w.awaySec + ' с)</span></div>' +
+    '<ul class="checks">' + (w.checks || []).map(c => '<li class="' + (c.ok ? 'ok' : 'no') + '"><span>' + esc(c.label) + '</span><b>' + c.points + '/' + c.max + '</b></li>').join('') + '</ul>' +
+    '<div class="tabs"><button type="button" data-t="code">Код</button><button type="button" data-t="view">Результат</button><button type="button" data-t="replay">Як набирав</button></div><div id="tabBody"></div>';
+  p.querySelector('.tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showTab(w, b.dataset.t); });
+  showTab(w, prevTab);
+}
+
+function showTab(w, t) {
+  $$('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  if (player) player.stop();
+  const body = $('#tabBody');
+  if (t === 'code') body.innerHTML = '<div class="code">' + highlight(String(w.code || '')) + '</div>';
+  else if (t === 'view') { body.innerHTML = '<iframe class="pv" sandbox title="Результат роботи"></iframe>'; body.firstChild.srcdoc = String(w.code || ''); }
+  else replay(w, body);
+}
+
+async function replay(w, body) {
+  body.innerHTML = '<p class="hint">Завантажую запис набору…</p>';
+  let log;
+  try { log = (await get({ action: 'log', key: key(), id: w.id })).log; } catch (e) { body.innerHTML = '<p class="hint">Не вдалося завантажити запис: ' + esc(e.message) + '</p>'; return; }
+  if (!$('.tabs button.on') || $('.tabs button.on').dataset.t !== 'replay' || selId !== w.id) return;
+  const ev = (log && log.e) || [], marks = (log && log.m) || [];
+  if (!ev.length) { body.innerHTML = '<p class="hint">Запис порожній.</p>'; return; }
+  // «віртуальний» час: паузи довші за 3 с стискаємо до 3 с
+  const GAP = 3000, vt = []; let acc = 0;
+  ev.forEach((e, i) => { acc += i ? Math.min(Math.max(e[0] - ev[i - 1][0], 0), GAP) : 0; vt.push(acc); });
+  const total = Math.max(vt[vt.length - 1], 1);
+  const toV = t => { let lo = 0, hi = ev.length - 1; if (t <= ev[0][0]) return 0; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (ev[m][0] <= t) lo = m; else hi = m - 1; } return vt[lo]; };
+  const real = t => { t = Math.round(t / 1000); return String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0'); };
+  const LABEL = { paste: 'спроба вставки', leave: 'вийшов зі сторінки', back: 'повернувся', big: 'великий шматок тексту за раз', reload: 'перезавантажив сторінку', submit: 'здав роботу' };
+  body.innerHTML = '<div class="player"><div class="ctrl"><button class="btn btn-primary" id="rpPlay" type="button">▶ Відтворити</button>' +
+    '<select id="rpSpeed"><option value="1">1×</option><option value="4">4×</option><option value="16" selected>16×</option><option value="64">64×</option></select>' +
+    '<input type="range" id="rpPos" min="0" max="' + total + '" value="0" step="1"><span class="time" id="rpTime"></span></div>' +
+    '<div class="bar" id="rpBar"></div><div class="legend"><span><i style="background:var(--orange)"></i>спроба вставки</span><span><i style="background:var(--yellow)"></i>вихід зі сторінки</span><span><i style="background:var(--purple)"></i>великий шматок</span><span>паузи довші за 3 с скорочено</span></div>' +
+    '<div class="code" id="rpCode"></div><ul class="events" id="rpEvents"></ul></div>';
+  const bar = $('#rpBar');
+  marks.filter(m => ['paste', 'leave', 'big'].includes(m[1])).forEach(m => { const i = document.createElement('i'); i.className = m[1]; i.style.left = (toV(m[0]) / total * 100) + '%'; bar.appendChild(i); });
+  $('#rpEvents').innerHTML = marks.length ? marks.map(m => '<li data-v="' + toV(m[0]) + '">' + real(m[0]) + ' — ' + (LABEL[m[1]] || m[1]) + (m[1] === 'back' ? ' через ' + m[2] + ' с' : m[1] === 'big' ? ' (' + m[2] + ' симв.)' : m[1] === 'submit' ? ' (спроба ' + m[2] + ')' : '') + '</li>').join('') : '<li class="hint">Без особливих подій.</li>';
+
+  let pos = 0, applied = 0, text = '', timer = null, lastTick = 0;
+  function apply(e) { text = text.slice(0, e[1]) + e[3] + text.slice(e[1] + e[2]); }
+  function seek(v) {
+    if (v < pos || applied === 0) { text = ''; applied = 0; }
+    while (applied < ev.length && vt[applied] <= v) apply(ev[applied++]);
+    pos = v; draw();
+  }
+  function draw() {
+    $('#rpCode').innerHTML = highlight(text) + '<span style="background:var(--yellow);color:var(--ink)"> </span>';
+    $('#rpPos').value = pos;
+    const realT = applied ? ev[applied - 1][0] : 0;
+    $('#rpTime').textContent = real(realT) + ' / ' + real(ev[ev.length - 1][0]);
+  }
+  function tick(ts) {
+    if (!timer) return;
+    const dt = lastTick ? ts - lastTick : 0; lastTick = ts;
+    const v = Math.min(total, pos + dt * Number($('#rpSpeed').value));
+    seek(v);
+    if (v >= total) { stop(); return; }
+    timer = requestAnimationFrame(tick);
+  }
+  function play() { if (pos >= total) seek(0); lastTick = 0; timer = requestAnimationFrame(tick); $('#rpPlay').textContent = '⏸ Пауза'; }
+  function stop() { if (timer) cancelAnimationFrame(timer); timer = null; const b = $('#rpPlay'); if (b) b.textContent = '▶ Відтворити'; }
+  $('#rpPlay').onclick = () => timer ? stop() : play();
+  $('#rpPos').oninput = e => { stop(); seek(Number(e.target.value)); };
+  $('#rpEvents').onclick = e => { const li = e.target.closest('li[data-v]'); if (li) { stop(); seek(Number(li.dataset.v)); } };
+  player = { stop, seekEnd: () => seek(total), text: () => text };
+  seek(0);
+}
+
+/* ---------- підключення ---------- */
+$('#connect').onclick = () => load();
+$('#key').addEventListener('keydown', e => { if (e.key === 'Enter') load(); });
+$('#ping').onclick = async () => {
+  if (!api()) { status('Спочатку вставте URL вебзастосунку.', true); return; }
+  status('Перевіряю…');
+  try { const j = await get({ action: 'ping' }); status(j.app === 'html-lesson' ? 'Зв’язок є ✓ Скрипт відповідає.' : 'Відповідь є, але це не той скрипт.', j.app !== 'html-lesson'); }
+  catch (e) { status('Немає зв’язку: ' + e.message + '. Перевірте URL і що доступ — «Усі».', true); }
+};
+$('#auto').onchange = e => { clearInterval(autoTimer); if (e.target.checked) autoTimer = setInterval(() => load(true), 60000); };
+
+const qs = new URLSearchParams(location.search);
+const API_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbyyLmMiC6ts6U6-d3KGT967C_9YDjEq5HZcgzFEROW9lpW2SnUX1cUOyrD9mlKscAU/exec';
+$('#api').value = qs.get('api') || store('api') || API_URL_DEFAULT;
+$('#key').value = store('key') || '';
+$('#remember').checked = !!$('#key').value;
+if (!$('#api').value) $('#setup').open = true;
+else if ($('#key').value) load();
+</script>
+</body>
+</html>
